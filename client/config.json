@@ -1,0 +1,36 @@
+{
+  "app": "ZAINVPN",
+  "version": "1.0",
+  "remark": "Isi nilai bertanda <...> sesuai servermu, lalu import ke ZAINVPN / v2rayN / NekoBox",
+  "profile": {
+    "name": "1796968668522",
+    "protocol": "vless",
+    "address": "<IP_VPS_atau_DOMAIN>",
+    "port": 443,
+    "uuid": "<UUID_VLESS_KAMU>",
+    "encryption": "none",
+    "flow": ""
+  },
+  "transport": {
+    "network": "dnstt",
+    "security": "none",
+    "dnstt": {
+      "ns_domain": "<ns.domainkamu.com>",
+      "resolver": "1.1.1.1:53",
+      "public_key": "<PUBKEY_DNSTT_DARI_SERVER>",
+      "mtu": 512,
+      "timeout_ms": 30000
+    },
+    "extra_fields": {
+      "sni": "NULL",
+      "host": "NULL",
+      "path": "NULL"
+    }
+  },
+  "catatan": [
+    "Network dnstt hanya jalan bila NS domain kamu didelegasikan ke VPS (bukan sekadar A record).",
+    "public_key wajib diambil dari output `dnstt-server -gen-key` di VPS.",
+    "Field SNI/Host/Path diisi NULL karena transport dnstt tidak memakai TLS/HTTP.",
+    "UUID harus sama dengan user yang dibuat di xray/v2ray server."
+  ]
+}

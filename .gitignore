@@ -1,0 +1,28 @@
+# ── ZAINVPN ──
+# Linux
+*.log
+server.*.key
+server.pub
+/opt/
+run/
+run2/
+*.pid
+*.done
+*.out
+*.in
+
+# Config lokal berisi data pribadi
+client/config.local.json
+
+# Android / Gradle
+.gradle/
+build/
+*.apk
+*.aab
+local.properties
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
