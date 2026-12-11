@@ -33,24 +33,11 @@ jobs:
           cd app/android
           [ -f local.properties ] || echo "sdk.dir=/usr/local/lib/android/sdk" > local.properties
 
-      - name: Build debug APK (retry otomatis)
+      - name: Build debug APK
         working-directory: app/android
         run: |
-          for i in 1 2 3; do
-            echo "===== Percobaan $i ====="
-            if gradle assembleDebug --no-daemon --stacktrace --console=plain 2>&1 | tee build.log; then
-              echo "BUILD SUKSES"
-              exit 0
-            fi
-            if grep -q "429" build.log; then
-              echo "Rate limit Maven. Tunggu 60 detik..."
-              sleep 60
-            else
-              echo "Bukan rate limit, berhenti."
-              exit 1
-            fi
-          done
-          exit 1
+          gradle assembleDebug --no-daemon --stacktrace --console=plain 2>&1 | tee build.log
+          exit ${PIPESTATUS[0]}
 
       - name: Ringkasan error (jika gagal)
         if: failure()
@@ -58,16 +45,8 @@ jobs:
         run: |
           echo "########## WHAT WENT WRONG ##########"
           grep -n -A 10 "What went wrong" build.log || true
-          echo "########## ERROR ##########"
-          grep -n -iE "^e: |error:|429|Could not resolve" build.log | head -30 || true
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: ZAINVPN-apk
-          path: app/android/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: warn
+          echo "########## KOTLIN ERROR ##########"
+          grep -n "^e: " build.log || true
 
       - name: Upload log
         uses: actions/upload-artifact@v4
@@ -76,3 +55,11 @@ jobs:
           name: build-log
           path: app/android/build.log
           if-no-files-found: warn
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ZAINVPN-apk
+          path: app/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
