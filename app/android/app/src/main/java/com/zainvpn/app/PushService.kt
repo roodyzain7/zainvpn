@@ -8,19 +8,6 @@ import android.content.Intent
 import android.os.Build
 import android.os.IBinder
 
-/**
- * PushService - foreground service yang menjalankan engine ZAINVPN.
- *
- * Engine dijalankan dari native lib (jniLibs/libdnstt.so atau binary
- * executable di assets yang diekstrak ke filesDir), lalu Xray VLESS
- * dijalankan sebagai proses lokal seperti pada script server.
- *
- * Catatan implementasi nyata:
- *  - binary dnstt-server/client harus ditempatkan di
- *    app/src/main/jniLibs/arm64-v8a/libdnstt.so (disamarkan sebagai .so
- *    agar bisa di-exec, atau diekstrak dari assets ke filesDir lalu chmod 755)
- *  - proses Xray dijalankan dengan VpnService bila perlu tun2socks
- */
 class PushService : Service() {
 
     companion object {
@@ -36,71 +23,83 @@ class PushService : Service() {
     private fun createChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val ch = NotificationChannel(
-                CHANNEL_ID,
-                "ZAINVPN",
-                NotificationManager.IMPORTANCE_LOW
+                CHANNEL_ID, "ZAINVPN", NotificationManager.IMPORTANCE_LOW
             )
             ch.description = "Status koneksi ZAINVPN"
-            val nm = getSystemService(NotificationManager::class.java)
-            nm.createNotificationChannel(ch)
+            getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
         }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val notif = buildNotification()
-        startForeground(NOTIF_ID, notif)
+        startForeground(NOTIF_ID, buildNotification())
 
-        val prefs = getSharedPreferences("zainvpn", MODE_PRIVATE)
-        val address = prefs.getString("address", "") ?: ""
-        val uuid = prefs.getString("uuid", "") ?: ""
-        val ns = prefs.getString("ns_domain", "") ?: ""
-        val pubkey = prefs.getString("public_key", "") ?: ""
+        val p = getSharedPreferences("zainvpn", MODE_PRIVATE)
+        val slowDns = p.getBoolean("slowdns", true)
+        val ns = p.getString("ns_domain", "") ?: ""
+        val pubkey = p.getString("public_key", "") ?: ""
+        val dnsType = p.getString("dns_type", "1F") ?: "1F"
+        val resolver = p.getString("resolver", "auto") ?: "auto"
+        val network = p.getString("network", "WS") ?: "WS"
 
-        if (address.isBlank() || uuid.isBlank() || ns.isBlank() || pubkey.isBlank()) {
-            stopSelf()
-            return START_NOT_STICKY
-        }
+        android.util.Log.i(
+            "ZAINVPN",
+            "config: slowdns=$slowDns type=$dnsType ns=$ns resolver=$resolver network=$network pubkey=${pubkey.take(8)}..."
+        )
 
-        startEngine(address, uuid, ns, pubkey)
+        startEngine(slowDns, dnsType, ns, pubkey, resolver, network)
         return START_STICKY
     }
 
     private fun buildNotification(): Notification {
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+        val b = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             Notification.Builder(this, CHANNEL_ID)
-        else
-            @Suppress("DEPRECATION") Notification.Builder(this)
+        else @Suppress("DEPRECATION") Notification.Builder(this)
 
-        return builder
-            .setContentTitle("ZAINVPN")
-            .setContentText("Terhubung melalui DNSTT")
-            .setSmallIcon(android.R.drawable.stat_sys_vpn_ic)
+        return b.setContentTitle("ZAINVPN")
+            .setContentText("Terhubung melalui SlowDNS")
+            .setSmallIcon(android.R.drawable.ic_lock_lock)
             .setOngoing(true)
             .build()
     }
 
     /**
-     * Titik integrasi engine.
-     * Di sini dipanggil proses native. Implementasi lengkap butuh
-     * binary dnstt + Xray yang dikemas di jniLibs.
+     * TITIK INTEGRASI ENGINE.
+     *
+     * Belum mengaktifkan tunnel. Yang perlu ditambahkan agar benar-benar jalan:
+     *  1) binary dnstt-client -> jniLibs/arm64-v8a/libdnstt.so
+     *  2) binary Xray core     -> jniLibs/arm64-v8a/libxray.so
+     *  3) VpnService + tun2socks agar trafik dialihkan
+     *
+     * Contoh pemanggilan yang akan dipakai:
+     *   ProcessBuilder(binPath,
+     *       "-type", dnsType,          // 1F / 4G / DTLS
+     *       "-ns", ns,                 // nameserver
+     *       "-pubkey", pubkey,         // kunci publik
+     *       "-resolver", resolver,     // auto / udp:// / tcp:// / https:// / tls://
+     *       "-listen", "127.0.0.1:5300"
+     *   ).start()
      */
-    private fun startEngine(address: String, uuid: String, ns: String, pubkey: String) {
+    private fun startEngine(
+        slowDns: Boolean, dnsType: String, ns: String,
+        pubkey: String, resolver: String, network: String
+    ) {
         Thread {
             try {
-                // Contoh: ekstrak binary dari assets lalu jalankan.
-                // val bin = EngineBinary.extract(this)
-                // ProcessBuilder(bin.absolutePath, "-udp", ":0", ...).start()
-                android.util.Log.i("ZAINVPN", "engine start: $address ns=$ns")
+                if (!slowDns) {
+                    android.util.Log.i("ZAINVPN", "mode $network (engine belum tersedia)")
+                    return@Thread
+                }
+                if (ns.isBlank() || pubkey.isBlank()) {
+                    android.util.Log.e("ZAINVPN", "ns / pubkey kosong, engine tidak dijalankan")
+                    return@Thread
+                }
+                android.util.Log.i("ZAINVPN", "engine siap dijalankan (dnstt belum dipasang)")
             } catch (t: Throwable) {
                 android.util.Log.e("ZAINVPN", "engine error", t)
             }
         }.start()
     }
 
-    override fun onDestroy() {
-        // stop child processes
-        super.onDestroy()
-    }
-
+    override fun onDestroy() = super.onDestroy()
     override fun onBind(intent: Intent?): IBinder? = null
 }

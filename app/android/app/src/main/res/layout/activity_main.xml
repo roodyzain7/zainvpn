@@ -2,87 +2,166 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0E1116"
-    android:padding="20dp">
+    android:background="#0E1116">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="20dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="ZAINVPN"
             android:textColor="#FFFFFF"
-            android:textSize="28sp"
+            android:textSize="26sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="24dp"
-            android:text="VLESS + DNSTT Tunnel"
+            android:layout_marginBottom="18dp"
+            android:text="Edit Config Xray"
             android:textColor="#8B95A5"
             android:textSize="13sp" />
 
-        <EditText
-            android:id="@+id/edAddress"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="#1A1F27"
-            android:hint="Address (IP / domain VPS)"
-            android:inputType="text"
-            android:padding="16dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#6B7280" />
-
+        <!-- ================= UUID ================= -->
+        <TextView style="@style/FieldLabel" android:text="UUID" />
         <EditText
             android:id="@+id/edUuid"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="#1A1F27"
-            android:hint="UUID"
-            android:inputType="text"
-            android:padding="16dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#6B7280" />
+            style="@style/FieldInput"
+            android:hint="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+            android:inputType="text" />
 
-        <EditText
-            android:id="@+id/edNs"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="#1A1F27"
-            android:hint="NS domain (ns.domainkamu.com)"
-            android:inputType="textUri"
-            android:padding="16dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#6B7280" />
+        <!-- ============ TRANSPORT SLOWDNS ============ -->
+        <TextView style="@style/SectionHeader" android:text="Transport" />
 
-        <EditText
-            android:id="@+id/edPubkey"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="#1A1F27"
-            android:hint="Public key (dari server)"
-            android:inputType="text"
-            android:padding="16dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#6B7280" />
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Transport SlowDNS"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp" />
+
+            <Switch
+                android:id="@+id/swSlowDns"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <!-- Khusus SlowDNS -->
+        <LinearLayout
+            android:id="@+id/groupSlowDns"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView style="@style/FieldLabel" android:text="Tipe DNS" />
+            <Spinner
+                android:id="@+id/spDnsType"
+                style="@style/FieldSpinner" />
+
+            <TextView style="@style/FieldLabel" android:text="NS (Nameserver)" />
+            <EditText
+                android:id="@+id/edNs"
+                style="@style/FieldInput"
+                android:hint="x1ft.sg1.domainmu.web.id"
+                android:inputType="textUri" />
+
+            <TextView style="@style/FieldLabel" android:text="Kunci publik server" />
+            <EditText
+                android:id="@+id/edPubkey"
+                style="@style/FieldInput"
+                android:hint="4c3496..."
+                android:inputType="text" />
+
+            <CheckBox
+                android:id="@+id/cbCustomResolver"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Lanjutan: setel resolver sendiri (bawaan: otomatis)"
+                android:textColor="#FFFFFF" />
+
+            <TextView style="@style/FieldLabel" android:text="DNS resolver" />
+            <EditText
+                android:id="@+id/edResolver"
+                style="@style/FieldInput"
+                android:text="auto"
+                android:inputType="text" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="auto (DNS perangkat), IP, udp://, tcp://, https://, tls://"
+                android:textColor="#6B7280"
+                android:textSize="11sp"
+                android:layout_marginTop="4dp" />
+        </LinearLayout>
+
+        <!-- ============ JARINGAN / KEAMANAN ============ -->
+        <TextView style="@style/FieldLabel" android:text="Jaringan" />
+        <Spinner
+            android:id="@+id/spNetwork"
+            style="@style/FieldSpinner" />
+
+        <TextView style="@style/FieldLabel" android:text="Keamanan" />
+        <Spinner
+            android:id="@+id/spSecurity"
+            style="@style/FieldSpinner" />
+
+        <!-- Khusus WS/TCP/GRPC -->
+        <LinearLayout
+            android:id="@+id/groupWs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView style="@style/FieldLabel" android:text="Path" />
+            <EditText
+                android:id="@+id/edPath"
+                style="@style/FieldInput"
+                android:text="/vmess"
+                android:inputType="text" />
+
+            <TextView style="@style/FieldLabel" android:text="Host header" />
+            <EditText
+                android:id="@+id/edHost"
+                style="@style/FieldInput"
+                android:hint="sg1.domainmu.web.id"
+                android:inputType="textUri" />
+
+            <TextView style="@style/FieldLabel" android:text="Address" />
+            <EditText
+                android:id="@+id/edAddress"
+                style="@style/FieldInput"
+                android:hint="IP atau domain VPS"
+                android:inputType="text" />
+
+            <TextView style="@style/FieldLabel" android:text="Port" />
+            <EditText
+                android:id="@+id/edPort"
+                style="@style/FieldInput"
+                android:text="443"
+                android:inputType="number" />
+        </LinearLayout>
 
         <Button
             android:id="@+id/btnConnect"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="24dp"
             android:backgroundTint="#2F81F7"
-            android:text="CONNECT"
+            android:text="SIMPAN &amp; CONNECT"
             android:textColor="#FFFFFF"
-            android:textSize="16sp"
             android:textStyle="bold" />
 
     </LinearLayout>

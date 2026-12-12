@@ -19,7 +19,6 @@ client/config.local.json
 build/
 *.apk
 *.aab
-local.properties
 .idea/
 *.iml
 

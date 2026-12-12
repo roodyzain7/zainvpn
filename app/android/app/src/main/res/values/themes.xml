@@ -1,9 +1,47 @@
 <resources>
-    <style name="Theme.ZAINVPN" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">#2F81F7</item>
-        <item name="colorPrimaryVariant">#1F6FEB</item>
-        <item name="colorOnPrimary">#FFFFFF</item>
+    <!-- Tema: parent bawaan platform, tanpa dependensi Material -->
+    <style name="Theme.ZAINVPN" parent="android:Theme.Material.NoActionBar">
         <item name="android:statusBarColor">#0E1116</item>
         <item name="android:navigationBarColor">#0E1116</item>
+        <item name="android:colorAccent">#2F81F7</item>
     </style>
+
+    <!-- ===== Gaya form (dipakai activity_main.xml) ===== -->
+    <style name="SectionHeader">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">18dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:textColor">#8B95A5</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+
+    <style name="FieldLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:textColor">#C9D1D9</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="FieldInput">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">#1A1F27</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textColorHint">#6B7280</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="FieldSpinner">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">#1A1F27</item>
+        <item name="android:padding">14dp</item>
+    </style>
+
+    <!-- Resource string agar tidak perlu hardcode di manifest/layout -->
+    <string name="app_name">ZAINVPN</string>
 </resources>

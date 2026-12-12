@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,24 +17,50 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
+      - name: Setup Gradle (dengan cache)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.4'
+          cache-read-only: false
+
+      - name: Pastikan local.properties
+        run: |
+          cd app/android
+          [ -f local.properties ] || echo "sdk.dir=/usr/local/lib/android/sdk" > local.properties
 
       - name: Build debug APK
         working-directory: app/android
         run: |
-          chmod +x gradlew || true
-          gradle wrapper --gradle-version 8.4 || true
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          gradle assembleDebug --no-daemon --stacktrace --console=plain 2>&1 | tee build.log
+          exit ${PIPESTATUS[0]}
 
+      - name: Ringkasan error (jika gagal)
+        if: failure()
+        working-directory: app/android
+        run: |
+          echo "########## WHAT WENT WRONG ##########"
+          grep -n -A 10 "What went wrong" build.log || true
+          echo "########## KOTLIN ERROR ##########"
+          grep -n "^e: " build.log || true
+
+      - name: Upload log
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: app/android/build.log
+          if-no-files-found: warn
+
+      # WAJIB: gagal kalau APK tidak ada, agar "Success" tidak menyesatkan
       - name: Upload APK
         uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: ZAINVPN-apk
           path: app/android/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: warn
+          if-no-files-found: error

@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace 'com.zainvpn.app'
+    namespace "com.zainvpn.app"
     compileSdk 34
 
     defaultConfig {

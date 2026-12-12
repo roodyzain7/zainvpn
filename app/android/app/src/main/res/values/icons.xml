@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ikon launcher cadangan: cukup agar resource mipmap/ic_launcher
+         dan ic_launcher_round selalu ditemukan oleh AAPT.
+         Untuk ikon penuh (adaptif), tambahkan file di
+         res/mipmap-anydpi-v26/ic_launcher.xml -->
+    <item name="ic_launcher" type="mipmap">@drawable/ic_launcher_foreground</item>
+    <item name="ic_launcher_round" type="mipmap">@drawable/ic_launcher_foreground</item>
+</resources>
