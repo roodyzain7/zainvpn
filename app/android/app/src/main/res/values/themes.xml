@@ -28,18 +28,20 @@
     <style name="FieldInput">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">#1A1F27</item>
-        <item name="android:padding">14dp</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:background">@drawable/field_bg</item>
+        <item name="android:padding">16dp</item>
         <item name="android:textColor">#FFFFFF</item>
         <item name="android:textColorHint">#6B7280</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">15sp</item>
     </style>
 
     <style name="FieldSpinner">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">#1A1F27</item>
-        <item name="android:padding">14dp</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:background">@drawable/field_bg</item>
+        <item name="android:padding">16dp</item>
     </style>
 
     <!-- Resource string agar tidak perlu hardcode di manifest/layout -->

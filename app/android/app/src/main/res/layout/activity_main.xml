@@ -52,10 +52,11 @@
                 android:textColor="#FFFFFF"
                 android:textSize="15sp" />
 
-            <Switch
+            <CheckBox
                 android:id="@+id/swSlowDns"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:checked="true" />
         </LinearLayout>
 
         <!-- Khusus SlowDNS -->
